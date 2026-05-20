@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ApexRail | Premium Train Booking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --primary-light: #EEF2FF;
+            --accent: #10B981;
+            --accent-light: #D1FAE5;
+            --text-dark: #0F172A;
+            --text-muted: #64748B;
+            --bg-body: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --border: #E2E8F0;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar Styling */
+        nav {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .logo-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent);
+            border-radius: 50%;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary);
+        }
+
+        /* Container Layout */
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: 7fr 4fr;
+            gap: 32px;
+            flex-grow: 1;
+        }
+
+        @media (max-width: 968px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Left Column UI Cards */
+        .card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: 32px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .step-badge {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        /* Search Form Grid */
+        .search-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group.full-width {
+            grid-column: span 2;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            color: var(--text-dark);
+            background-color: #FFF;
+            outline: none;
+            transition: var(--transition);
+            appearance: none;
+        }
+
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748B'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 18px;
+            padding-right: 40px;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        /* Interactive Cabin Seat Map */
+        .seat-map-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 16px;
+        }
+
+        .legend {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 24px;
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-box {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+        }
+
+        .legend-box.available { border: 1px solid var(--border); background-color: #FFF; }
+        .legend-box.selected { background-color: var(--primary); }
+        .legend-box.occupied { background-color: var(--border); }
+
+        .cabin {
+            background: #F1F5F9;
+            padding: 24px;
+            border-radius: var(--radius-md);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            max-width: 320px;
+            width: 100%;
+            position: relative;
+        }
+
+        .cabin::before {
+            content: "WALKWAY";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%) rotate(-90deg);
+            font-size: 10px;
+            font-weight: 700;
+            color: #CBD5E1;
+            letter-spacing: 4px;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        /* Creates structural aisle space between column 2 and 3 */
+        .cabin div:nth-child(4n+2) {
+            margin-right: 24px;
+        }
+
+        .seat {
+            background-color: #FFF;
+            border: 1px solid var(--border);
+            height: 44px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+            user-select: none;
+        }
+
+        .seat:hover:not(.occupied) {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .seat.selected {
+            background-color: var(--primary);
+            color: #FFF;
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+        }
+
+        .seat.occupied {
+            background-color: var(--border);
+            color: #94A3B8;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* Right Column Summary Panel */
+        .summary-panel {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .ticket-preview {
+            background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%);
+            color: #FFF;
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .ticket-preview::after {
+            content: '';
+            position: absolute;
+            bottom: 100px;
+            left: -10px;
+            width: 20px;
+            height: 20px;
+            background-color: var(--bg-body);
+            border-radius: 50%;
+        }
+
+        .ticket-preview::before {
+            content: '';
+            position: absolute;
+            bottom: 100px;
+            right: -10px;
+            width: 20px;
+            height: 20px;
+            background-color: var(--bg-body);
+            border-radius: 50%;
+        }
+
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+            padding-bottom: 20px;
+            margin-bottom: 24px;
+        }
+
+        .brand-name {
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+        }
+
+        .class-badge {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .route-visual {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .station-node h3 {
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .station-node p {
+            font-size: 12px;
+            color: #C7D2FE;
+            margin-top: 4px;
+        }
+
+        .route-line {
+            flex-grow: 1;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.2);
+            margin: 0 16px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+        }
+
+        .route-line::after {
+            content: '➔';
+            position: absolute;
+            top: -10px;
+            font-size: 14px;
+            color: var(--accent);
+        }
+
+        .ticket-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            padding-bottom: 24px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+            margin-bottom: 24px;
+        }
+
+        .detail-item span {
+            display: block;
+            font-size: 11px;
+            color: #C7D2FE;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .detail-item p {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .price-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 12px;
+        }
+
+        .total-label {
+            font-size: 14px;
+            color: #C7D2FE;
+        }
+
+        .total-amount {
+            font-size: 28px;
+            font-weight: 700;
+            color: #FFF;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 24px;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-primary:disabled {
+            background-color: var(--border);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Success State View overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .success-card {
+            background: #FFF;
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            max-width: 440px;
+            width: 100%;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            transform: scale(0.95);
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active .success-card {
+            transform: scale(1);
+        }
+
+        .success-icon {
+            width: 64px;
+            height: 64px;
+            background-color: var(--accent-light);
+            color: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto 24px auto;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">
+            ApexRail <span class="logo-dot"></span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" class="active">Book Tickets</a></li>
+            <li><a href="#">Train Schedule</a></li>
+            <li><a href="#">Your Bookings</a></li>
+            <li><a href="#">Support</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <!-- Main Booking Workflow -->
+        <main>
+            <!-- Step 1: Journey Profile Configurations -->
+            <div class="card">
+                <div class="card-title">
+                    <span class="step-badge">1</span>
+                    Journey Specification
+                </div>
+                <div class="search-grid">
+                    <div class="input-group">
+                        <label for="origin">Origin Station</label>
+                        <select id="origin">
+                            <option value="NDLS" data-name="New Delhi">New Delhi (NDLS)</option>
+                            <option value="BCT" data-name="Mumbai Central">Mumbai Central (BCT)</option>
+                            <option value="MAS" data-name="Chennai Central">Chennai Central (MAS)</option>
+                            <option value="HWH" data-name="Howrah Junction">Howrah Junction (HWH)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="destination">Destination Station</label>
+                        <select id="destination">
+                            <option value="BCT" data-name="Mumbai Central" selected>Mumbai Central (BCT)</option>
+                            <option value="NDLS" data-name="New Delhi">New Delhi (NDLS)</option>
+                            <option value="MAS" data-name="Chennai Central">Chennai Central (MAS)</option>
+                            <option value="HWH" data-name="Howrah Junction">Howrah Junction (HWH)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="date">Departure Date</label>
+                        <input type="date" id="date">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="travelClass">Travel Class</label>
+                        <select id="travelClass">
+                            <option value="Executive-Class" data-price="120">Executive Class (EC)</option>
+                            <option value="AC-First-Class" data-price="90" selected>AC First Class (1A)</option>
+                            <option value="AC-3-Tier" data-price="45">AC 3 Tier (3A)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Live Seat Map Vector Canvas -->
+            <div class="card">
+                <div class="card-title">
+                    <span class="step-badge">2</span>
+                    Select Preferred Seats
+                </div>
+                <div class="seat-map-container">
+                    <div class="legend">
+                        <div class="legend-item"><span class="legend-box available"></span> Available</div>
+                        <div class="legend-item"><span class="legend-box selected"></span> Selected</div>
+                        <div class="legend-item"><span class="legend-box occupied"></span> Occupied</div>
+                    </div>
+                    <div class="cabin" id="cabinLayout">
+                        <!-- Seats injected dynamically by structural loop architecture -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Side Checkout Panel Layout -->
+        <aside class="summary-panel">
+            <div class="ticket-preview">
+                <div class="ticket-header">
+                    <div class="brand-name">APEXRAIL EXP</div>
+                    <div class="class-badge" id="ticketClass">AC First Class</div>
+                </div>
+
+                <div class="route-visual">
+                    <div class="station-node">
+                        <h3 id="ticketOriginCode">NDLS</h3>
+                        <p id="ticketOriginName">New Delhi</p>
+                    </div>
+                    <div class="route-line"></div>
+                    <div class="station-node" style="text-align: right;">
+                        <h3 id="ticketDestCode">BCT</h3>
+                        <p id="ticketDestName">Mumbai</p>
+                    </div>
+                </div>
+
+                <div class="ticket-details">
+                    <div class="detail-item">
+                        <span>Departure Date</span>
+                        <p id="ticketDate">--/--/----</p>
+                    </div>
+                    <div class="detail-item" style="text-align: right;">
+                        <span>Selected Seats</span>
+                        <p id="ticketSeats">None Selected</p>
+                    </div>
+                </div>
+
+                <div class="price-section">
+                    <div class="total-label">Grand Total</div>
+                    <div class="total-amount" id="ticketTotal">$0</div>
+                </div>
+            </div>
+
+            <button class="btn-primary" id="checkoutBtn" disabled>Proceed to Checkout</button>
+        </aside>
+    </div>
+
+    <!-- Transaction Confirmation Modal Context -->
+    <div class="modal-overlay" id="successModal">
+        <div class="success-card">
+            <div class="success-icon">✓</div>
+            <h2 style="font-size: 24px; margin-bottom: 12px;">Booking Confirmed!</h2>
+            <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 24px;">Your structural ticket layout state has been processed. A confirmation blueprint vector and PNR has been issued to your profile.</p>
+            <button class="btn-primary" style="margin: 0;" onclick="closeModal()">Book Another Ticket</button>
+        </div>
+    </div>
+
+    <script>
+        // DOM Node References
+        const originSelect = document.getElementById('origin');
+        const destSelect = document.getElementById('destination');
+        const dateInput = document.getElementById('date');
+        const classSelect = document.getElementById('travelClass');
+        const cabinLayout = document.getElementById('cabinLayout');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const successModal = document.getElementById('successModal');
+
+        // Dynamic State Tracker Matrix
+        let selectedSeats = [];
+        let seatBasePrice = 90; 
+
+        // Set Tomorrow's date as baseline standard default input values
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        dateInput.value = tomorrow.toISOString().split('T')[0];
+        dateInput.min = new Date().toISOString().split('T')[0];
+
+        // Seed Map Generation Loop Engine Configuration
+        function renderCabinStructure() {
+            cabinLayout.innerHTML = '';
+            // Generate standard configuration layout array mapping rows
+            for (let i = 1; i <= 24; i++) {
+                const seatElement = document.createElement('div');
+                seatElement.classList.add('seat');
+                seatElement.innerText = i;
+                
+                // Programmatically set structural random distribution variance arrays for blocked assets
+                if ([3, 7, 14, 15, 22].includes(i)) {
+                    seatElement.classList.add('occupied');
+                }
+
+                seatElement.addEventListener('click', () => toggleSeatSelection(i, seatElement));
+                cabinLayout.appendChild(seatElement);
+            }
+        }
+
+        // Functional Action Listeners handling user seat interaction nodes
+        function toggleSeatSelection(seatNumber, element) {
+            if (element.classList.contains('occupied')) return;
+
+            if (element.classList.contains('selected')) {
+                element.classList.remove('selected');
+                selectedSeats = selectedSeats.filter(s => s !== seatNumber);
+            } else {
+                element.classList.add('selected');
+                selectedSeats.push(seatNumber);
+            }
+            updateTicketMetrics();
+        }
+
+        // Synchronize Interface elements across variable global state changes
+        function updateTicketMetrics() {
+            // Read properties from updated Selection matrix
+            const activeOriginOption = originSelect.options[originSelect.selectedIndex];
+            const activeDestOption = destSelect.options[destSelect.selectedIndex];
+            const selectedClassOption = classSelect.options[classSelect.selectedIndex];
+
+            seatBasePrice = parseFloat(selectedClassOption.dataset.price);
+
+            // Set content bindings
+            document.getElementById('ticketOriginCode').innerText = originSelect.value;
+            document.getElementById('ticketOriginName').innerText = activeOriginOption.dataset.name;
+            document.getElementById('ticketDestCode').innerText = destSelect.value;
+            document.getElementById('ticketDestName').innerText = activeDestOption.dataset.name;
+            
+            // Format layout configurations smoothly
+            const parsedDate = new Date(dateInput.value);
+            document.getElementById('ticketDate').innerText = isNaN(parsedDate) ? '--/--/----' : parsedDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+            
+            document.getElementById('ticketClass').innerText = selectedClassOption.text.split('(')[0].trim();
+            document.getElementById('ticketSeats').innerText = selectedSeats.length > 0 ? selectedSeats.sort((a,b)=>a-b).join(', ') : 'None Selected';
+            
+            // Calculation Pipeline for computing gross price structure matrix definitions
+            const computedGrossTotal = selectedSeats.length * seatBasePrice;
+            document.getElementById('ticketTotal').innerText = `$${computedGrossTotal}`;
+
+            // Control conditional interactive visibility mappings for buttons
+            checkoutBtn.disabled = selectedSeats.length === 0 || originSelect.value === destSelect.value;
+        }
+
+        // Error boundary checking to maintain distinct non-matching origins/destinations
+        function operationalBoundCheck(triggerNode) {
+            if (originSelect.value === destSelect.value) {
+                // Shift target selection dynamically to prevent layout crash state matrices
+                if (triggerNode === 'origin') {
+                    destSelect.selectedIndex = (destSelect.selectedIndex + 1) % destSelect.options.length;
+                } else {
+                    originSelect.selectedIndex = (originSelect.selectedIndex + 1) % originSelect.options.length;
+                }
+            }
+            updateTicketMetrics();
+        }
+
+        // Core Event Bindings Hook Up Architecture
+        originSelect.addEventListener('change', () => operationalBoundCheck('origin'));
+        destSelect.addEventListener('change', () => operationalBoundCheck('destination'));
+        dateInput.addEventListener('change', updateTicketMetrics);
+        classSelect.addEventListener('change', () => {
+            selectedSeats = []; // Wipe current allocations when shifting price structure brackets
+            renderCabinStructure();
+            updateTicketMetrics();
+        });
+
+        checkoutBtn.addEventListener('click', () => {
+            successModal.classList.add('active');
+        });
+
+        window.closeModal = function() {
+            successModal.classList.remove('active');
+            selectedSeats = [];
+            renderCabinStructure();
+            updateTicketMetrics();
+        };
+
+        // Initialize Operational State Vectors on System Launch
+        renderCabinStructure();
+        updateTicketMetrics();
+    </script>
+</body>
+</html>
